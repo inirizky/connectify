@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Wifi } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,8 +17,8 @@ export default async function LoginPage() {
   if (session) redirect(session.user.role === "admin" ? "/dashboard" : "/connect");
 
   return (
-    <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden p-10 lg:flex lg:flex-col lg:justify-between">
+    <div className="lg:grid lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden p-10 lg:flex lg:flex-col lg:justify-end">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -28,12 +28,6 @@ export default async function LoginPage() {
             backgroundSize: "auto, 40px 40px, 40px 40px",
           }}
         />
-        <Link href="/" className="relative flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-brand-foreground">
-            <Wifi className="h-5 w-5" />
-          </span>
-          <span className="font-display text-lg font-extrabold">Connectify</span>
-        </Link>
         <div className="relative space-y-4">
           <p className="font-display text-4xl font-extrabold leading-tight">
             Satu login untuk
@@ -49,7 +43,7 @@ export default async function LoginPage() {
         </div>
       </div>
 
-      <div className="flex min-h-screen items-center justify-center px-6 py-12">
+      <div className="flex min-h-[calc(100dvh-4.5rem)] items-center justify-center px-6 py-12">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">
             <Link
