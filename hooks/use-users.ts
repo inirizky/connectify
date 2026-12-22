@@ -52,6 +52,21 @@ export function useUpdateUserRole() {
   });
 }
 
+export function useSetUserBanned() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, banned }: { id: string; banned: boolean }) => {
+      const res = await api.patch(`/users/${id}`, { banned });
+      return res.data.user as UserRow;
+    },
+    onSuccess: (user) => {
+      toast.success(user.banned ? `${user.name} diblokir` : `Blokir ${user.name} dicabut`);
+      qc.invalidateQueries({ queryKey: ["users"] });
+      qc.invalidateQueries({ queryKey: ["sessions"] });
+    },
+  });
+}
+
 export function useResetPassword() {
   const qc = useQueryClient();
   return useMutation({

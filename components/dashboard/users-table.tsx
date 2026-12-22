@@ -9,7 +9,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, Loader2, MoreHorizontal, Plus, Shield, KeyRound } from "lucide-react";
+import { ArrowUpDown, Ban, CircleCheck, Loader2, MoreHorizontal, Plus, Shield, KeyRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useCreateUser, useResetPassword, useUpdateUserRole } from "@/hooks/use-users";
+import { useCreateUser, useResetPassword, useSetUserBanned, useUpdateUserRole } from "@/hooks/use-users";
 import { ROLE_ACCENT } from "@/lib/nav";
 import { ROLES, ROLE_LABELS } from "@/lib/rbac";
 import type { Role } from "@/lib/session-policy";
@@ -202,9 +202,16 @@ function ResetPasswordDialog({ user }: { user: UserRow }) {
   );
 }
 
-export function UsersTable({ users }: { users: UserRow[] }) {
+export function UsersTable({
+  users,
+  currentUserId,
+}: {
+  users: UserRow[];
+  currentUserId?: string;
+}) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const updateRole = useUpdateUserRole();
+  const setBanned = useSetUserBanned();
 
   const columns = useMemo<ColumnDef<UserRow>[]>(
     () => [
@@ -224,12 +231,19 @@ export function UsersTable({ users }: { users: UserRow[] }) {
         accessorKey: "role",
         header: "Role",
         cell: ({ row }) => (
-          <Badge
-            variant="outline"
-            className={cn("border-transparent", ROLE_ACCENT[row.original.role])}
-          >
-            {ROLE_LABELS[row.original.role]}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge
+              variant="outline"
+              className={cn("border-transparent", ROLE_ACCENT[row.original.role])}
+            >
+              {ROLE_LABELS[row.original.role]}
+            </Badge>
+            {row.original.banned && (
+              <Badge variant="destructive" className="shadow-none">
+                Dibanned
+              </Badge>
+            )}
+          </div>
         ),
       },
       {
@@ -281,13 +295,38 @@ export function UsersTable({ users }: { users: UserRow[] }) {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
+              {row.original.id !== currentUserId &&
+                (row.original.banned ? (
+                  <DropdownMenuItem
+                    disabled={setBanned.isPending}
+                    onClick={() => setBanned.mutate({ id: row.original.id, banned: false })}
+                  >
+                    <CircleCheck className="h-4 w-4" /> Cabut blokir
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    disabled={setBanned.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Blokir ${row.original.name}? Semua session aktifnya akan diputus dan ia tidak bisa login lagi.`
+                        )
+                      ) {
+                        setBanned.mutate({ id: row.original.id, banned: true });
+                      }
+                    }}
+                  >
+                    <Ban className="h-4 w-4" /> Blokir user
+                  </DropdownMenuItem>
+                ))}
               <ResetPasswordDialog user={row.original} />
             </DropdownMenuContent>
           </DropdownMenu>
         ),
       },
     ],
-    [updateRole]
+    [updateRole, setBanned, currentUserId]
   );
 
   const table = useReactTable({

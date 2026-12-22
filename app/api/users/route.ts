@@ -19,6 +19,7 @@ export async function GET() {
       name: true,
       username: true,
       role: true,
+      banned: true,
       createdAt: true,
       _count: { select: { sessions: { where: { expiresAt: { gt: new Date() } } } } },
     },
@@ -31,6 +32,7 @@ export async function GET() {
       name: u.name,
       username: u.username ?? "-",
       role: u.role as Role,
+      banned: u.banned ?? false,
       createdAt: u.createdAt.toISOString(),
       activeSessions: u._count.sessions,
     })),
@@ -85,7 +87,7 @@ export async function POST(req: NextRequest) {
 
   const created = await prisma.user.findFirst({
     where: { username },
-    select: { id: true, name: true, username: true, role: true, createdAt: true },
+    select: { id: true, name: true, username: true, role: true, banned: true, createdAt: true },
   });
   if (!created) return NextResponse.json({ error: "Gagal membuat user" }, { status: 500 });
 
@@ -96,6 +98,7 @@ export async function POST(req: NextRequest) {
         name: created.name,
         username: created.username ?? "-",
         role: created.role as Role,
+        banned: created.banned ?? false,
         createdAt: created.createdAt.toISOString(),
         activeSessions: 0,
       },

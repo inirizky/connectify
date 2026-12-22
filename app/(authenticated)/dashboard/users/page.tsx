@@ -23,7 +23,7 @@ export default function UsersPage() {
           Manajemen Pengguna
         </h1>
         <p className="text-sm text-muted-foreground">
-          Buat akun, ubah role, dan reset password: login memakai NIM/NIP/kode.
+          Buat akun, ubah role, blokir, dan reset password: login memakai NIM/NIP/kode.
         </p>
       </div>
 
@@ -33,7 +33,7 @@ export default function UsersPage() {
           <Skeleton className="h-64 w-full" />
         </div>
       ) : (
-        <UsersTable users={users.data} />
+        <UsersTable users={users.data} currentUserId={session?.user.id} />
       )}
     </div>
   );

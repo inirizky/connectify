@@ -37,6 +37,7 @@ function mapSignInError(message?: string) {
     return "Terlalu banyak percobaan, coba lagi nanti";
   }
   if (m.includes("batas")) return message;
+  if (m.includes("banned")) return "Akun kamu diblokir. Hubungi admin kampus.";
   return message;
 }
 
@@ -64,7 +65,7 @@ export function LoginForm() {
       toast.success("Berhasil masuk");
       const home = data?.user?.role === "admin" ? "/dashboard" : "/connect";
       const next = searchParams.get("next") || home;
-      router.push(next.startsWith("/") ? next : home);
+      router.push(next.startsWith("/") && !next.startsWith("//") ? next : home);
       router.refresh();
     } finally {
       setPending(false);

@@ -161,7 +161,7 @@ export function SessionsTable({ rows }: Props) {
               disabled={revoke.isPending}
               onClick={() => {
                 if (window.confirm(`Akhiri session ${r.name} (${r.username})?`)) {
-                  revoke.mutate(r.sessionToken);
+                  revoke.mutate(r.id);
                 }
               }}
             >

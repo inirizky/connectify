@@ -20,8 +20,8 @@ export function useSessions() {
 export function useRevokeSession() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (sessionToken: string) => {
-      const res = await api.post("/sessions", { sessionToken });
+    mutationFn: async (sessionId: string) => {
+      const res = await api.post("/sessions", { sessionId });
       return res.data;
     },
     onSuccess: () => {

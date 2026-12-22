@@ -26,7 +26,6 @@ export async function GET() {
   return NextResponse.json({
     sessions: rows.map((r) => ({
       id: r.id,
-      sessionToken: r.token,
       userId: r.userId,
       name: r.user.name,
       username: r.user.username ?? "-",
@@ -50,14 +49,15 @@ export async function POST(req: NextRequest) {
   if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
   const body = await req.json().catch(() => null);
-  const sessionToken = typeof body?.sessionToken === "string" ? body.sessionToken : null;
-  if (!sessionToken) {
-    return NextResponse.json({ error: "sessionToken wajib" }, { status: 400 });
+  const sessionId = typeof body?.sessionId === "string" ? body.sessionId : null;
+  if (!sessionId) {
+    return NextResponse.json({ error: "sessionId wajib" }, { status: 400 });
   }
 
+  // Token session tidak pernah dikirim ke client; cari di server dari id.
   const target = await prisma.session.findUnique({
-    where: { token: sessionToken },
-    select: { userId: true },
+    where: { id: sessionId },
+    select: { userId: true, token: true },
   });
   if (!target) return NextResponse.json({ error: "Session tidak ditemukan" }, { status: 404 });
 
@@ -74,13 +74,13 @@ export async function POST(req: NextRequest) {
     if (isAdmin) {
       // Force-logout orang lain: admin API Better Auth.
       await auth.api.revokeUserSession({
-        body: { sessionToken },
+        body: { sessionToken: target.token },
         headers: await headers(),
       });
     } else {
       // Tarik session sendiri — endpoint admin butuh role admin,
       // jadi hapus baris session milik sendiri langsung (ownership sudah dicek).
-      await prisma.session.delete({ where: { token: sessionToken } });
+      await prisma.session.delete({ where: { id: sessionId } });
     }
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Gagal mengakhiri session";

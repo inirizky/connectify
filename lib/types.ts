@@ -2,7 +2,6 @@ import type { Role } from "@/lib/session-policy";
 
 export type SessionRow = {
   id: string;
-  sessionToken: string;
   userId: string;
   name: string;
   username: string;
@@ -20,6 +19,7 @@ export type UserRow = {
   name: string;
   username: string;
   role: Role;
+  banned: boolean;
   createdAt: string;
   activeSessions: number;
 };

@@ -51,7 +51,7 @@ function DeviceRow({
   row: SessionRow;
   now: number;
   disabled: boolean;
-  onRevoke: (token: string) => void;
+  onRevoke: (id: string) => void;
 }) {
   return (
     <li className="flex items-center justify-between gap-3 px-4 py-3.5">
@@ -69,7 +69,7 @@ function DeviceRow({
           variant="outline"
           size="sm"
           disabled={disabled}
-          onClick={() => onRevoke(row.sessionToken)}
+          onClick={() => onRevoke(row.id)}
         >
           {disabled && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
           Putuskan
@@ -88,9 +88,9 @@ export default function ConnectPage() {
   const current = active.find((r) => r.current);
   const others = active.filter((r) => !r.current);
 
-  function handleRevoke(token: string) {
+  function handleRevoke(id: string) {
     if (window.confirm("Putuskan perangkat ini?")) {
-      revoke.mutate(token);
+      revoke.mutate(id);
     }
   }
 
